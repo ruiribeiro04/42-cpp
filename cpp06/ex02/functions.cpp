@@ -43,7 +43,7 @@ void	identify(Base* p)
 }
 
 // A failed dynamic_cast on a reference throws std::bad_cast.
-// Its parent std::exception is caught to avoid including <typeinfo>.
+// Catching its parent std::exception avoids including a forbidden header.
 void	identify(Base& p)
 {
 	try

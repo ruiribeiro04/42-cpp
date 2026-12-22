@@ -35,8 +35,17 @@ Array<T>&	Array<T>::operator=(Array const& rhs)
 	{
 		T*	copy = new T[rhs._size]();
 
-		for (unsigned int i = 0; i < rhs._size; i++)
-			copy[i] = rhs._elements[i];
+		// If copying an element throws, free the new array before leaving
+		try
+		{
+			for (unsigned int i = 0; i < rhs._size; i++)
+				copy[i] = rhs._elements[i];
+		}
+		catch (...)
+		{
+			delete [] copy;
+			throw ;
+		}
 		delete [] this->_elements;
 		this->_elements = copy;
 		this->_size = rhs._size;

@@ -55,12 +55,13 @@ static bool	isNanOrInf(double value)
 	return (value != value || value == inf || value == -inf);
 }
 
+// The cast drops the decimals, so 2147483647.9 still fits
 static bool	fitsInt(double value)
 {
 	int const	min = std::numeric_limits<int>::min();
 	int const	max = std::numeric_limits<int>::max();
 
-	return (value >= min && value <= max);
+	return (value > min - 1.0 && value < max + 1.0);
 }
 
 // numeric_limits<float>::min() is the smallest positive float, so use -max()
@@ -82,7 +83,7 @@ static bool	isNumber(std::string const& s)
 		i = 1;
 	while (i < s.length())
 	{
-		if (std::isdigit(s[i]))
+		if (std::isdigit(static_cast<unsigned char>(s[i])))
 			digits++;
 		else if (s[i] == '.')
 			dots++;
@@ -101,7 +102,7 @@ static LiteralType	detectType(std::string const& s)
 		return (FLOAT);
 	if (s == "nan" || s == "+inf" || s == "-inf")
 		return (DOUBLE);
-	if (s.length() == 1 && !std::isdigit(s[0]))
+	if (s.length() == 1 && !std::isdigit(static_cast<unsigned char>(s[0])))
 		return (CHAR);
 	if (s.length() == 3 && s[0] == '\'' && s[2] == '\'')
 		return (CHAR);
@@ -150,7 +151,7 @@ static void	printChar(double value)
 	int const	max = std::numeric_limits<char>::max();
 
 	std::cout << "char: ";
-	if (value >= min && value <= max)
+	if (value > min - 1.0 && value < max + 1.0)
 	{
 		char const	c = static_cast<char>(value);
 
