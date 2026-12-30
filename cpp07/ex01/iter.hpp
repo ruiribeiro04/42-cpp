@@ -15,17 +15,22 @@
 
 # include <cstddef>
 
-// Calls function on each element; T deduces const for const arrays.
-template <typename T, typename F>
-void	iter(T* array, std::size_t const length, F function)
+// Two versions of the same function, chosen by what "function" receives:
+//   T&       -> it wants to modify the elements
+//   T const& -> it only wants to read them
+
+// 1. Modify: the array cannot be const.
+template <typename T>
+void	iter(T* array, std::size_t const length, void (*function)(T&))
 {
 	for (std::size_t i = 0; i < length; i++)
 		function(array[i]);
 }
 
-// Lets iter(tab, 5, print) deduce print from the element type.
+// 2. Read only: works with const arrays, and also with normal ones
+// (we can always promise not to modify something).
 template <typename T>
-void	iter(T* array, std::size_t const length, void (*function)(T const&))
+void	iter(T const* array, std::size_t const length, void (*function)(T const&))
 {
 	for (std::size_t i = 0; i < length; i++)
 		function(array[i]);

@@ -14,65 +14,120 @@
 #include <iostream>
 #include <string>
 
+// Receives a const Array, so it uses the const version of operator[]
 template <typename T>
-static void	print(std::string const& label, Array<T> const& array)
+static void	print(std::string const& name, Array<T> const& array)
 {
-	std::cout << label << " (size " << array.size() << "):";
+	std::cout << name << " (size " << array.size() << "):";
 	for (unsigned int i = 0; i < array.size(); i++)
 		std::cout << " [" << array[i] << "]";
 	std::cout << std::endl;
 }
 
-static void	tryRead(Array<int> const& array, int index)
+static void	tryIndex(Array<int> const& array, int index)
 {
+	std::cout << "index " << index << ": ";
 	try
 	{
-		std::cout << "index " << index << ": ";
 		std::cout << array[index] << std::endl;
 	}
 	catch (std::exception const& e)
 	{
-		std::cout << e.what() << std::endl;
+		std::cout << "exception: " << e.what() << std::endl;
 	}
+}
+
+static void	testConstructors(void)
+{
+	std::cout << "--- 1. Constructors ---" << std::endl;
+
+	Array<int>	empty;
+	Array<int>	numbers(3);
+
+	print("empty  ", empty);
+	print("numbers", numbers);
+	std::cout << "(expected: size 0, then three zeros)" << std::endl;
+}
+
+static void	testReadAndWrite(void)
+{
+	std::cout << std::endl;
+	std::cout << "--- 2. Write and read with [] ---" << std::endl;
+
+	Array<int>			numbers(3);
+	Array<std::string>	words(2);
+
+	numbers[0] = 10;
+	numbers[1] = 20;
+	numbers[2] = 30;
+	words[0] = "don't";
+	words[1] = "panic";
+	print("numbers", numbers);
+	print("words  ", words);
+	std::cout << "(expected: 10 20 30, then don't panic)" << std::endl;
+}
+
+static void	testCopyConstructor(void)
+{
+	std::cout << std::endl;
+	std::cout << "--- 3. Copy constructor is a deep copy ---" << std::endl;
+
+	Array<int>	original(2);
+	Array<int>	copy(original);
+
+	copy[0] = 42;
+	print("original", original);
+	print("copy    ", copy);
+	std::cout << "(expected: only copy has the 42)" << std::endl;
+}
+
+static void	testAssignment(void)
+{
+	std::cout << std::endl;
+	std::cout << "--- 4. operator= is a deep copy ---" << std::endl;
+
+	Array<int>	original(2);
+	Array<int>	other(5);
+
+	other = original;
+	original[0] = 42;
+	print("original", original);
+	print("other   ", other);
+	std::cout << "(expected: other now has size 2, and no 42)" << std::endl;
+}
+
+static void	testOutOfBounds(void)
+{
+	std::cout << std::endl;
+	std::cout << "--- 5. Index out of bounds ---" << std::endl;
+
+	Array<int>	numbers(3);
+
+	tryIndex(numbers, 2);
+	tryIndex(numbers, 3);
+	tryIndex(numbers, -2);
+	std::cout << "(expected: 0, then two exceptions)" << std::endl;
+}
+
+static void	testConstArray(void)
+{
+	std::cout << std::endl;
+	std::cout << "--- 6. Const Array: read only ---" << std::endl;
+
+	Array<int> const	fixed(2);
+
+	std::cout << "fixed[0] = " << fixed[0] << " (expected: 0)" << std::endl;
+	// Must NOT compile. Uncomment to see the error:
+	// fixed[0] = 42;
 }
 
 int	main(void)
 {
-	Array<int>	empty;
-	Array<int>	numbers(4);
-
-	print("empty", empty);
-	print("numbers, by default", numbers);
-	for (unsigned int i = 0; i < numbers.size(); i++)
-		numbers[i] = i * 10;
-	print("numbers, filled", numbers);
-
-	std::cout << std::endl;
-	std::cout << "-- deep copy" << std::endl;
-	Array<int>	copy(numbers);
-	Array<int>	assigned(1);
-
-	assigned = numbers;
-	copy[0] = 42;
-	assigned[1] = 42;
-	numbers[2] = 42;
-	print("numbers", numbers);
-	print("copy", copy);
-	print("assigned", assigned);
-
-	std::cout << std::endl;
-	std::cout << "-- complex type" << std::endl;
-	Array<std::string>	words(3);
-
-	words[0] = "so long";
-	words[2] = "thanks for all the fish";
-	print("words", words);
-
-	std::cout << std::endl;
-	std::cout << "-- bounds" << std::endl;
-	tryRead(numbers, 3);
-	tryRead(numbers, 4);
-	tryRead(numbers, -2);
-	tryRead(empty, 0);
+	testConstructors();
+	testReadAndWrite();
+	testCopyConstructor();
+	testAssignment();
+	testOutOfBounds();
+	testConstArray();
 	return (0);
 }

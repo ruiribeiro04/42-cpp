@@ -15,40 +15,36 @@ Array<T>::Array(void) : _elements(NULL), _size(0)
 {
 }
 
-// Without the () the ints would start with garbage instead of 0
+// new T[n]   -> ints start with garbage
+// new T[n]() -> ints start at 0
 template <typename T>
 Array<T>::Array(unsigned int n) : _elements(new T[n]()), _size(n)
 {
 }
 
-// Starts empty so operator= has a valid pointer to delete
+// Starts empty and lets operator= do the copy.
+// NULL matters: operator= deletes the old array, and delete [] NULL is safe.
 template <typename T>
 Array<T>::Array(Array const& src) : _elements(NULL), _size(0)
 {
 	*this = src;
 }
 
+// Deep copy: each Array has its own memory.
+// Copying only the pointer would share it, and it would be deleted twice.
 template <typename T>
 Array<T>&	Array<T>::operator=(Array const& rhs)
 {
 	if (this != &rhs)
 	{
-		T*	copy = new T[rhs._size]();
+		// new comes first: if it fails, the old array is still intact
+		T*	newElements = new T[rhs._size]();
 
-		// If copying an element throws, free the new array before leaving
-		try
-		{
-			for (unsigned int i = 0; i < rhs._size; i++)
-				copy[i] = rhs._elements[i];
-		}
-		catch (...)
-		{
-			delete [] copy;
-			throw ;
-		}
 		delete [] this->_elements;
-		this->_elements = copy;
+		this->_elements = newElements;
 		this->_size = rhs._size;
+		for (unsigned int i = 0; i < this->_size; i++)
+			this->_elements[i] = rhs._elements[i];
 	}
 	return (*this);
 }
@@ -59,6 +55,7 @@ Array<T>::~Array(void)
 	delete [] this->_elements;
 }
 
+// index is unsigned, so -2 becomes a huge number and is also caught here
 template <typename T>
 T&	Array<T>::operator[](unsigned int index)
 {

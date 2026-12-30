@@ -13,6 +13,7 @@
 #ifndef ARRAY_HPP
 # define ARRAY_HPP
 
+// NULL, and also rand/srand used by the main given in the subject
 # include <cstdlib>
 # include <exception>
 
@@ -30,7 +31,9 @@ class Array
 		Array&	operator=(Array const& rhs);
 		~Array(void);
 
+		// Normal array: returns T&, so array[0] = 42 works
 		T&			operator[](unsigned int index);
+		// Const array: returns T const&, so we can only read
 		T const&	operator[](unsigned int index) const;
 
 		unsigned int	size(void) const;
@@ -42,6 +45,8 @@ class Array
 		};
 };
 
+// The compiler needs the template code wherever Array is used, so the .tpp is
+// included here and not compiled alone like a .cpp.
 # include "Array.tpp"
 
 #endif
